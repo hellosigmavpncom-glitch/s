@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Personal GPT Assistant</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  #chat { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; margin-bottom: 10px; }
+  input { width: 80%; padding: 10px; }
+  button { padding: 10px; }
+  .user { color: blue; }
+  .bot { color: green; }
+</style>
+</head>
+<body>
+
+<h1>My Personal GPT Assistant</h1>
+<div id="chat"></div>
+<input id="input" placeholder="Ask me anything..." />
+<button onclick="sendMessage()">Send</button>
+
+<script>
+async function sendMessage() {
+  const input = document.getElementById("input").value;
+  if (!input) return;
+
+  const chatDiv = document.getElementById("chat");
+  chatDiv.innerHTML += "<div class='user'><b>You:</b> " + input + "</div>";
+  document.getElementById("input").value = "";
+
+  const response = await fetch("/.netlify/functions/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: input })
+  });
+
+  const data = await response.json();
+  chatDiv.innerHTML += "<div class='bot'><b>Assistant:</b> " + data.reply + "</div>";
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+</script>
+
+</body>
+</html>
+]
